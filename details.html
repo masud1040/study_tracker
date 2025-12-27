@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Details | Study Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="top-header">
+  <div class="header-left">📘 Study Tracker</div>
+  <div class="header-right">
+    <button onclick="location.href='dashboard.html'">⬅ Back</button>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </div>
+</header>
+
+<!-- ================= CONTENT ================= -->
+<main class="content">
+
+  <h1>📅 Study Details</h1>
+
+  <!-- MONTH GRID -->
+  <div id="monthGrid" class="month-grid"></div>
+
+  <!-- DATE GRID -->
+  <div id="dateGrid" class="date-grid"></div>
+
+  <!-- DAY DETAILS -->
+  <div id="dayDetails"></div>
+
+</main>
+
+<footer class="app-footer">
+  Developed by <strong>Saiful Alam Masud</strong>
+</footer>
+
+<!-- ================= LIBRARY ================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- ================= JS ================= -->
+<script src="js/storage.js"></script>
+
+<script>
+/* =====================================================
+   DETAILS PAGE LOGIC
+   Developer: Saiful Alam Masud
+===================================================== */
+
+requireAuth("user");
+
+const user = getCurrentUser();
+
+/* ---------- MONTH NAMES ---------- */
+const months = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+
+const monthGrid = document.getElementById("monthGrid");
+const dateGrid = document.getElementById("dateGrid");
+const dayDetails = document.getElementById("dayDetails");
+
+/* =====================================================
+   RENDER MONTH CARDS
+===================================================== */
+function renderMonths() {
+  monthGrid.innerHTML = "";
+  dateGrid.innerHTML = "";
+  dayDetails.innerHTML = "";
+
+  months.forEach((month, index) => {
+    const card = document.createElement("div");
+    card.className = "card month-card";
+    card.textContent = month;
+
+    card.onclick = () => renderDates(index);
+
+    monthGrid.appendChild(card);
+  });
+}
+
+/* =====================================================
+   RENDER DATES OF A MONTH
+===================================================== */
+function renderDates(monthIndex) {
+  dateGrid.innerHTML = "";
+  dayDetails.innerHTML = "";
+
+  const monthLogs = user.studyLogs.filter(log => {
+    const d = new Date(log.date);
+    return d.getMonth() === monthIndex;
+  });
+
+  if (monthLogs.length === 0) {
+    dateGrid.innerHTML = "<p>No study data in this month.</p>";
+    return;
+  }
+
+  const uniqueDates = [...new Set(monthLogs.map(l => l.date))];
+
+  uniqueDates.forEach(date => {
+    const box = document.createElement("div");
+    box.className = "date-box";
+    box.textContent = date;
+
+    box.onclick = () => renderDayDetails(date);
+
+    dateGrid.appendChild(box);
+  });
+}
+
+/* =====================================================
+   RENDER DAY DETAILS
+===================================================== */
+function renderDayDetails(date) {
+  dayDetails.innerHTML = "";
+
+  const logs = user.studyLogs.filter(l => l.date === date);
+
+  let total = 0;
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  let html = `
+    <h3>📅 ${date}</h3>
+    <table class="study-table">
+      <tr>
+        <th>Subject</th>
+        <th>Time</th>
+        <th>Note</th>
+      </tr>
+  `;
+
+  logs.forEach(l => {
+    total += l.minutes;
+    html += `
+      <tr>
+        <td>${l.subjectName}</td>
+        <td>${l.minutes} min</td>
+        <td>${l.note || "-"}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+    </table>
+    <p style="margin-top:10px;">
+      <strong>Total:</strong> ${total} minutes
+    </p>
+
+    <button class="export-btn" onclick="exportDayPDF('${date}')">
+      📄 Export PDF
+    </button>
+  `;
+
+  card.innerHTML = html;
+  dayDetails.appendChild(card);
+}
+
+/* =====================================================
+   EXPORT DAY PDF (PREMIUM)
+===================================================== */
+function exportDayPDF(date) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const logs = user.studyLogs.filter(l => l.date === date);
+  if (logs.length === 0) return;
+
+  let y = 15;
+  let totalMinutes = 0;
+
+  /* ---------- HEADER ---------- */
+  doc.setFontSize(18);
+  doc.text("Study Report", 105, y, { align: "center" });
+  y += 10;
+
+  doc.setFontSize(11);
+  doc.text(`Name: ${user.name}`, 14, y);
+  y += 6;
+  doc.text(`Email: ${user.email}`, 14, y);
+  y += 6;
+  doc.text(`Date: ${date}`, 14, y);
+  y += 10;
+
+  /* ---------- TABLE HEADER ---------- */
+  doc.setFontSize(12);
+  doc.text("Subject", 14, y);
+  doc.text("Study Time", 90, y);
+  doc.text("Note", 140, y);
+  y += 4;
+  doc.line(14, y, 196, y);
+  y += 6;
+
+  /* ---------- TABLE ROWS ---------- */
+  doc.setFontSize(11);
+
+  logs.forEach(log => {
+    totalMinutes += log.minutes;
+
+    doc.text(log.subjectName, 14, y);
+    doc.text(`${log.minutes} min`, 90, y);
+    doc.text((log.note || "-").substring(0, 30), 140, y);
+
+    y += 6;
+
+    if (y > 270) {
+      doc.addPage();
+      y = 20;
+    }
+  });
+
+  /* ---------- TOTAL ---------- */
+  y += 6;
+  doc.line(14, y, 196, y);
+  y += 8;
+
+  doc.setFontSize(13);
+  doc.text(`Total Study Time: ${totalMinutes} minutes`, 14, y);
+
+  /* ---------- FOOTER ---------- */
+  doc.setFontSize(10);
+  doc.text(
+    "Developed by Saiful Alam Masud",
+    105,
+    290,
+    { align: "center" }
+  );
+
+  doc.save(`Study_Report_${date}.pdf`);
+}
+
+/* =====================================================
+   INIT
+===================================================== */
+renderMonths();
+logoutBtn.onclick = logout;
+</script>
+
+</body>
+</html>

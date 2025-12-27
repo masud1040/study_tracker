@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reports | Study Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="top-header">
+  <div class="header-left">📘 Study Tracker</div>
+  <div class="header-right">
+    <button onclick="location.href='dashboard.html'">⬅ Back</button>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </div>
+</header>
+
+<main class="content">
+
+  <h1>📄 Study Reports</h1>
+
+  <!-- DAILY -->
+  <div class="card">
+    <h3>📆 Today</h3>
+    <p id="dailySummary"></p>
+  </div>
+
+  <!-- WEEKLY -->
+  <div class="card">
+    <h3>🗓 Weekly Report (Last 7 Days)</h3>
+    <div id="weeklyTable"></div>
+    <button class="export-btn" onclick="exportWeeklyPDF()">📄 Export Weekly PDF</button>
+  </div>
+
+  <!-- MONTHLY -->
+  <div class="card">
+    <h3>📅 Monthly Report (Current Month)</h3>
+    <div id="monthlyTable"></div>
+    <button class="export-btn" onclick="exportMonthlyPDF()">📄 Export Monthly PDF</button>
+  </div>
+
+</main>
+
+<footer class="app-footer">
+  Developed by <strong>Saiful Alam Masud</strong>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/storage.js"></script>
+
+<script>
+/* =====================================================
+   REPORTS LOGIC
+   Developer: Saiful Alam Masud
+===================================================== */
+
+requireAuth("user");
+const user = getCurrentUser();
+
+/* ---------- HELPERS ---------- */
+function todayDate() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function last7Days(dateStr) {
+  const d = new Date(dateStr);
+  const diff = (new Date() - d) / (1000 * 60 * 60 * 24);
+  return diff <= 7;
+}
+
+function isCurrentMonth(dateStr) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  return (
+    d.getMonth() === now.getMonth() &&
+    d.getFullYear() === now.getFullYear()
+  );
+}
+
+function groupBySubject(logs) {
+  const map = {};
+  logs.forEach(l => {
+    map[l.subjectName] = (map[l.subjectName] || 0) + l.minutes;
+  });
+  return map;
+}
+
+/* =====================================================
+   DAILY
+===================================================== */
+const todayLogs = user.studyLogs.filter(l => l.date === todayDate());
+const todayMinutes = todayLogs.reduce((a,b)=>a+b.minutes,0);
+document.getElementById("dailySummary").textContent =
+  todayMinutes
+    ? `Total study time: ${todayMinutes} minutes`
+    : "No study today.";
+
+/* =====================================================
+   WEEKLY
+===================================================== */
+const weeklyLogs = user.studyLogs.filter(l => last7Days(l.date));
+const weeklyGrouped = groupBySubject(weeklyLogs);
+
+function renderTable(containerId, data) {
+  let html = `<table class="study-table">
+    <tr><th>Subject</th><th>Minutes</th></tr>`;
+  Object.entries(data).forEach(([s,m])=>{
+    html += `<tr><td>${s}</td><td>${m}</td></tr>`;
+  });
+  html += `</table>`;
+  document.getElementById(containerId).innerHTML = html;
+}
+
+renderTable("weeklyTable", weeklyGrouped);
+
+/* =====================================================
+   MONTHLY
+===================================================== */
+const monthlyLogs = user.studyLogs.filter(l => isCurrentMonth(l.date));
+const monthlyGrouped = groupBySubject(monthlyLogs);
+renderTable("monthlyTable", monthlyGrouped);
+
+/* =====================================================
+   PDF EXPORTS
+===================================================== */
+function exportWeeklyPDF() {
+  exportPDF("Weekly Study Report", weeklyGrouped);
+}
+
+function exportMonthlyPDF() {
+  exportPDF("Monthly Study Report", monthlyGrouped);
+}
+
+function exportPDF(title, data) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let y = 20;
+  let total = 0;
+
+  doc.setFontSize(18);
+  doc.text(title, 105, y, { align: "center" });
+  y += 10;
+
+  doc.setFontSize(11);
+  doc.text(`Name: ${user.name}`, 14, y); y+=6;
+  doc.text(`Email: ${user.email}`, 14, y); y+=10;
+
+  doc.setFontSize(12);
+  doc.text("Subject", 14, y);
+  doc.text("Minutes", 120, y);
+  y+=4; doc.line(14,y,196,y); y+=6;
+
+  Object.entries(data).forEach(([s,m])=>{
+    total += m;
+    doc.text(s,14,y);
+    doc.text(m.toString(),120,y);
+    y+=6;
+  });
+
+  y+=8;
+  doc.setFontSize(13);
+  doc.text(`Total: ${total} minutes`,14,y);
+
+  doc.text(
+    "Developed by Saiful Alam Masud",
+    105, 290, { align:"center" }
+  );
+
+  doc.save(`${title.replace(/ /g,"_")}.pdf`);
+}
+
+logoutBtn.onclick = logout;
+</script>
+
+</body>
+</html>

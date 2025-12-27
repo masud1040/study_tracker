@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Study Tracker | Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- ✅ AUTH CSS ONLY -->
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+
+  <div class="auth-wrapper">
+
+    <div class="auth-card">
+      <h1 class="logo">📘 Study Tracker</h1>
+      <p class="tagline">Offline Smart Learning Dashboard</p>
+
+      <div class="tabs">
+        <button id="loginTab" class="active">Login</button>
+        <button id="signupTab">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginBox">
+        <input id="loginEmail" type="email" placeholder="Email">
+        <input id="loginPassword" type="password" placeholder="Password">
+
+        <button id="loginBtn" type="button" class="btn-primary">
+          Login
+        </button>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="signupBox" style="display:none;">
+        <input id="signupName" placeholder="Full Name">
+        <input id="signupEmail" type="email" placeholder="Email">
+        <input id="signupPassword" type="password" placeholder="Password">
+
+        <button id="signupBtn" type="button" class="btn-primary">
+          Create Account
+        </button>
+      </div>
+    </div>
+
+    <p class="footer">
+      Developed by <strong>Saiful Alam Masud</strong>
+    </p>
+
+  </div>
+
+  <!-- JS -->
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+
+  <!-- TAB SWITCH -->
+  <script>
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const loginBox = document.getElementById("loginBox");
+    const signupBox = document.getElementById("signupBox");
+
+    loginTab.onclick = () => {
+      loginTab.classList.add("active");
+      signupTab.classList.remove("active");
+      loginBox.style.display = "block";
+      signupBox.style.display = "none";
+    };
+
+    signupTab.onclick = () => {
+      signupTab.classList.add("active");
+      loginTab.classList.remove("active");
+      signupBox.style.display = "block";
+      loginBox.style.display = "none";
+    };
+  </script>
+
+</body>
+</html>

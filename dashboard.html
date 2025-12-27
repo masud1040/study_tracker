@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard | Study Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ================= TOP HEADER ================= -->
+<header class="top-header">
+  <div class="header-left">
+    📘 <span>Study Tracker</span>
+  </div>
+
+  <div class="header-right">
+    <button id="themeToggle" title="Toggle theme">🌙</button>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </div>
+</header>
+
+<!-- ================= NAV BAR ================= -->
+<nav class="top-nav">
+  <!-- Internal Sections -->
+  <button class="active" data-target="home">🏠 Dashboard</button>
+  <button data-target="study">📚 Study</button>
+  <button data-target="focus">🍅 Focus</button>
+
+  <!-- External Pages -->
+  <a href="details.html" class="nav-link">📅 Details</a>
+  <a href="analysis.html" class="nav-link">📊 Analysis</a>
+  <a href="reports.html" class="nav-link">📄 Reports</a>
+</nav>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="content">
+
+  <!-- ================= DASHBOARD ================= -->
+  <section id="home" class="page-section active">
+    <h1>📊 Today’s Study</h1>
+    <div id="todayDashboard"></div>
+  </section>
+
+  <!-- ================= STUDY ================= -->
+  <section id="study" class="page-section">
+    <h1>📚 Study Session</h1>
+
+    <!-- ADD SUBJECT -->
+    <div class="card">
+      <h3>Add Subject</h3>
+      <input id="subjectName" placeholder="Subject name (e.g. Math)" />
+      <button id="addSubjectBtn">Add Subject</button>
+    </div>
+
+    <!-- TIMER -->
+    <div class="card">
+      <h3>Study Timer</h3>
+
+      <select id="timerSubject">
+        <option value="">Select subject</option>
+      </select>
+
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+
+      <div style="display:flex; gap:10px;">
+        <button id="startTimer">Start</button>
+        <button id="pauseTimer">Pause</button>
+        <button id="endTimer">End</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOCUS ================= -->
+  <section id="focus" class="page-section">
+    <h1>🍅 Pomodoro Focus</h1>
+
+    <div class="card">
+      <h3>Focus Session</h3>
+
+      <select id="focusDuration">
+        <option value="25">25 Minutes</option>
+        <option value="50">50 Minutes</option>
+      </select>
+
+      <select id="focusSubject">
+        <option value="">Select subject</option>
+      </select>
+
+      <div class="timer-display" id="focusDisplay">25:00</div>
+
+      <div style="display:flex; gap:10px;">
+        <button id="focusStart">Start</button>
+        <button id="focusPause">Pause</button>
+        <button id="focusStop">Stop</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="app-footer">
+  Developed by <strong>Saiful Alam Masud</strong>
+</footer>
+
+<!-- ================= JS ================= -->
+<script src="js/storage.js"></script>
+<script src="js/dashboard.js"></script>
+
+<script>
+/* =====================================================
+   NAVIGATION LOGIC (INTERNAL SECTIONS)
+===================================================== */
+
+requireAuth("user");
+
+const navButtons = document.querySelectorAll(".top-nav button");
+const sections = document.querySelectorAll(".page-section");
+
+navButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    navButtons.forEach(b => b.classList.remove("active"));
+    sections.forEach(sec => sec.classList.remove("active"));
+
+    btn.classList.add("active");
+    document
+      .getElementById(btn.dataset.target)
+      .classList.add("active");
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard | Study Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="top-header">
+  <div class="header-left">🛠 Admin Dashboard</div>
+  <div class="header-right">
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </div>
+</header>
+
+<!-- ================= CONTENT ================= -->
+<main class="content">
+
+  <h1>📊 System Overview</h1>
+
+  <!-- STATS -->
+  <div class="admin-stats">
+    <div class="card">
+      <h3>Total Users</h3>
+      <p id="totalUsers">0</p>
+    </div>
+    <div class="card">
+      <h3>Total Study Hours</h3>
+      <p id="totalHours">0</p>
+    </div>
+  </div>
+
+  <!-- USER TABLE -->
+  <h2>👥 User List</h2>
+
+  <div class="card">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Password</th>
+          <th>Total Sessions</th>
+          <th>Total Hours</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer class="app-footer">
+  Developed by <strong>Saiful Alam Masud</strong>
+</footer>
+
+<!-- ================= JS ================= -->
+<script src="js/storage.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+</html>

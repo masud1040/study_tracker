@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Analysis | Study Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="top-header">
+  <div class="header-left">📘 Study Tracker</div>
+  <div class="header-right">
+    <button onclick="location.href='dashboard.html'">⬅ Back</button>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </div>
+</header>
+
+<!-- ================= CONTENT ================= -->
+<main class="content">
+
+  <h1>📊 Study Analysis</h1>
+
+  <!-- TABS -->
+  <div class="analysis-tabs">
+    <button class="active" data-tab="daily">Daily</button>
+    <button data-tab="weekly">Weekly</button>
+    <button data-tab="monthly">Monthly</button>
+  </div>
+
+  <!-- DAILY -->
+  <section id="daily" class="analysis-section active">
+    <h3>Daily Study Trend</h3>
+    <canvas id="dailyChart"></canvas>
+  </section>
+
+  <!-- WEEKLY -->
+  <section id="weekly" class="analysis-section">
+    <h3>Weekly Study Hours</h3>
+    <canvas id="weeklyChart"></canvas>
+  </section>
+
+  <!-- MONTHLY -->
+  <section id="monthly" class="analysis-section">
+    <h3>Monthly Subject Distribution</h3>
+    <canvas id="monthlyChart"></canvas>
+
+    <button class="export-btn" id="exportMonthlyPDF">
+      📄 Export Monthly PDF
+    </button>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  Developed by <strong>Saiful Alam Masud</strong>
+</footer>
+
+<!-- ================= LIBRARIES ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- ================= JS ================= -->
+<script src="js/storage.js"></script>
+
+<script>
+/* =====================================================
+   ANALYSIS PAGE LOGIC
+   Developer: Saiful Alam Masud
+===================================================== */
+
+requireAuth("user");
+
+const user = getCurrentUser();
+
+/* =====================================================
+   TAB SWITCH
+===================================================== */
+const tabBtns = document.querySelectorAll(".analysis-tabs button");
+const sections = document.querySelectorAll(".analysis-section");
+
+tabBtns.forEach(btn => {
+  btn.onclick = () => {
+    tabBtns.forEach(b => b.classList.remove("active"));
+    sections.forEach(s => s.classList.remove("active"));
+
+    btn.classList.add("active");
+    document
+      .getElementById(btn.dataset.tab)
+      .classList.add("active");
+  };
+});
+
+/* =====================================================
+   HELPERS
+===================================================== */
+function groupByDate() {
+  const map = {};
+  user.studyLogs.forEach(l => {
+    map[l.date] = (map[l.date] || 0) + l.minutes;
+  });
+  return map;
+}
+
+function groupByWeek() {
+  const map = {};
+  user.studyLogs.forEach(l => {
+    const d = new Date(l.date);
+    const week =
+      d.getFullYear() +
+      "-W" +
+      Math.ceil(d.getDate() / 7);
+    map[week] = (map[week] || 0) + l.minutes;
+  });
+  return map;
+}
+
+function groupByMonthSubject() {
+  const map = {};
+  const currentMonth = new Date().getMonth();
+
+  user.studyLogs.forEach(l => {
+    const d = new Date(l.date);
+    if (d.getMonth() !== currentMonth) return;
+
+    map[l.subjectName] =
+      (map[l.subjectName] || 0) + l.minutes;
+  });
+
+  return map;
+}
+
+/* =====================================================
+   DAILY CHART
+===================================================== */
+const dailyData = groupByDate();
+new Chart(document.getElementById("dailyChart"), {
+  type: "line",
+  data: {
+    labels: Object.keys(dailyData),
+    datasets: [{
+      label: "Minutes",
+      data: Object.values(dailyData),
+      borderColor: "#6366f1",
+      tension: 0.3
+    }]
+  }
+});
+
+/* =====================================================
+   WEEKLY CHART
+===================================================== */
+const weeklyData = groupByWeek();
+new Chart(document.getElementById("weeklyChart"), {
+  type: "bar",
+  data: {
+    labels: Object.keys(weeklyData),
+    datasets: [{
+      label: "Minutes",
+      data: Object.values(weeklyData),
+      backgroundColor: "#22c55e"
+    }]
+  }
+});
+
+/* =====================================================
+   MONTHLY CHART
+===================================================== */
+const monthlyData = groupByMonthSubject();
+new Chart(document.getElementById("monthlyChart"), {
+  type: "pie",
+  data: {
+    labels: Object.keys(monthlyData),
+    datasets: [{
+      data: Object.values(monthlyData),
+      backgroundColor: [
+        "#6366f1",
+        "#22c55e",
+        "#f97316",
+        "#ef4444",
+        "#06b6d4"
+      ]
+    }]
+  }
+});
+
+/* =====================================================
+   MONTHLY PDF EXPORT
+===================================================== */
+document.getElementById("exportMonthlyPDF").onclick = () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 15;
+  let total = 0;
+
+  doc.setFontSize(18);
+  doc.text("Monthly Study Report", 105, y, { align: "center" });
+  y += 10;
+
+  doc.setFontSize(11);
+  doc.text(`Name: ${user.name}`, 14, y); y += 6;
+  doc.text(`Email: ${user.email}`, 14, y); y += 10;
+
+  doc.setFontSize(12);
+  doc.text("Subject", 14, y);
+  doc.text("Total Time (min)", 120, y);
+  y += 4;
+  doc.line(14, y, 196, y);
+  y += 6;
+
+  Object.entries(monthlyData).forEach(([sub, min]) => {
+    total += min;
+    doc.text(sub, 14, y);
+    doc.text(min.toString(), 120, y);
+    y += 6;
+  });
+
+  y += 8;
+  doc.setFontSize(13);
+  doc.text(`Total Study Time: ${total} minutes`, 14, y);
+
+  doc.text(
+    "Developed by Saiful Alam Masud",
+    105,
+    290,
+    { align: "center" }
+  );
+
+  doc.save("Monthly_Study_Report.pdf");
+};
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+logoutBtn.onclick = logout;
+</script>
+
+</body>
+</html>

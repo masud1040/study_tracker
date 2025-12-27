@@ -1,0 +1,278 @@
+.top-nav .nav-link {
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.top-nav .nav-link:hover {
+  background: var(--card);
+}
+/* =====================================================
+   PREMIUM DASHBOARD DESIGN SYSTEM
+   Developer: Saiful Alam Masud
+===================================================== */
+
+/* ---------- CSS VARIABLES ---------- */
+:root {
+  --bg: #f5f7fb;
+  --card: rgba(255,255,255,0.75);
+  --text: #1f2937;
+  --muted: #6b7280;
+
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --accent: #22c55e;
+  --danger: #ef4444;
+
+  --border: rgba(0,0,0,0.06);
+  --shadow: 0 20px 40px rgba(0,0,0,0.08);
+  --radius: 16px;
+}
+
+/* ---------- DARK MODE ---------- */
+body.dark {
+  --bg: #0f172a;
+  --card: rgba(30,41,59,0.75);
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --border: rgba(255,255,255,0.08);
+}
+
+
+/* ---------- GLOBAL ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button {
+  border: none;
+  background: var(--primary);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.25s;
+}
+
+button:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+button.logout-btn {
+  background: var(--danger);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+/* ---------- HEADER ---------- */
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  backdrop-filter: blur(14px);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.header-right {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---------- NAV ---------- */
+.top-nav {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  background: transparent;
+}
+
+.top-nav button,
+.top-nav a.nav-link {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+.top-nav button.active,
+.top-nav button:hover,
+.top-nav a.nav-link:hover {
+  background: var(--card);
+  color: var(--primary);
+}
+
+/* ---------- CONTENT ---------- */
+.content {
+  padding: 24px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* ---------- SECTIONS ---------- */
+.page-section {
+  display: none;
+  animation: fade 0.3s ease;
+}
+
+.page-section.active {
+  display: block;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- CARD ---------- */
+.card {
+  background: var(--card);
+  backdrop-filter: blur(18px);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+/* ---------- TIMER ---------- */
+.timer-display {
+  font-size: 40px;
+  text-align: center;
+  font-weight: 700;
+  margin: 14px 0;
+}
+
+/* ---------- TABLE ---------- */
+.study-table,
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+.study-table th,
+.study-table td,
+.admin-table th,
+.admin-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.study-table th {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- MONTH / DATE ---------- */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.month-card {
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.date-box {
+  background: var(--card);
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* ---------- ANALYSIS ---------- */
+.analysis-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.analysis-tabs button {
+  background: transparent;
+  color: var(--muted);
+}
+
+.analysis-tabs button.active {
+  background: var(--card);
+  color: var(--primary);
+}
+
+.analysis-section {
+  display: none;
+}
+
+.analysis-section.active {
+  display: block;
+}
+
+/* ---------- EXPORT ---------- */
+.export-btn {
+  margin-top: 12px;
+  background: var(--accent);
+}
+
+/* ---------- FOOTER ---------- */
+.app-footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+  .timer-display {
+    font-size: 32px;
+  }
+}
